@@ -7,7 +7,9 @@ test('Citizen counts request rows and prints titles', async ({ page }) => {
   // Arrange - Login as Citizen
   await page.goto('/login');
 
-  await page.getByTestId('cs-prefill-citizen').click();
+  await page.getByRole('button', {
+    name: /Citizen/
+  }).click();
 
   await page.getByRole('button', {
     name: 'Login',

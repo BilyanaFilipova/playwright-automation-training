@@ -27,9 +27,15 @@ test('Citizen filters requests by status', async ({ page }) => {
 
 
     // Act - Open the Status filter
+
+    // getByRole with the accessible name "Status" times out.
+    // getByLabel("Status") targets the sortable column header
+    // instead of the filter dropdown.
+    // Therefore, a test ID is used to scope the combobox.
     const statusFilter = page
-        .getByTestId('cs-requests-status-filter')
-        .getByRole('combobox');
+    .getByTestId('cs-requests-status-filter')
+    .getByRole('combobox');
+
 
     await statusFilter.click();
 

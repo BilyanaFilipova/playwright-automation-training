@@ -8,7 +8,9 @@ test('Citizen opens a request by its ID', async ({ page }) => {
   // Login as Citizen
   await page.goto('/login');
 
-  await page.getByTestId('cs-prefill-citizen').click();
+  await page.getByRole('button', {
+    name: /Citizen/
+  }).click();
 
   await page.getByRole('button', {
     name: 'Login',
