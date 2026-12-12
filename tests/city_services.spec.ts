@@ -30,11 +30,11 @@ test('Invalid login shows an error', async ({ page }) => {
   }).click();
 
   const loginError = page.getByRole('alert').filter({
-  hasText: 'Login failed'
+  hasText: 'Invalid email or password'
   });
 
   await expect(loginError).toBeVisible();
-  await expect(loginError).toHaveText('Login failed');
+  await expect(loginError).toHaveText('Invalid email or password');
 });
 
 
