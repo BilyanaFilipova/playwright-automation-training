@@ -1,11 +1,39 @@
 import { test, expect } from '@playwright/test';
 
-test('has title', async ({ page }) => {
-  await page.goto('http://localhost:5173/login');
+test('Home page loads successfully', async ({ page }) => {
+  await page.goto('/');
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle("City Services Portal");
+  await expect(page).toHaveTitle('City Services Portal');
 });
+
+
+test('Login fields are visible', async ({ page }) => {
+  await page.goto('/login');
+
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Login', exact: true })
+  ).toBeVisible();
+});
+
+
+test('Invalid login shows an error', async ({ page }) => {
+  await page.goto('/login');
+
+  await page.getByLabel('Email').fill('invalid@example.com');
+  await page.getByLabel('Password').fill('WrongPassword123');
+
+  await page.getByRole('button', {
+    name: 'Login',
+    exact: true,
+  }).click();
+
+  await expect(page.getByText('Login failed', { 
+    exact: true ,
+  })).toBeVisible();
+});
+
 
 //test('get started link', async ({ page }) => {
   //await page.goto('http://localhost:5173/login');
