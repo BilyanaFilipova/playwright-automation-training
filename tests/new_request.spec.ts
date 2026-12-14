@@ -139,7 +139,7 @@ test.describe('New Request Wizard', () => {
     });
 
 
-    // New test case (negative) to verify that the "Next" button is disabled when the request title is empty
+    // Negative test case to verify that the citizen cannot proceed when the request title is empty
     test('Citizen cannot proceed without a request title', async ({ page }) => {
 
     // Arrange - Test data
@@ -172,6 +172,40 @@ test.describe('New Request Wizard', () => {
     // Assert - Only one validation error remains
     await expect(page.getByText('1 error(s) remaining', { exact: false })).toBeVisible();
 
-});
+    });
+
+
+    // Negative test case to verify that the citizen cannot proceed when the request title is shorter than 5 characters
+    test('Citizen cannot proceed with a title shorter than 5 characters', async ({ page }) => {
+
+    // Arrange - Test data
+    const title = 'Road';
+    const description = 'The street light is not working and needs repair to ensure pedestrian safety.';
+    const category = 'Roads & Infrastructure';
+    const priority = 'Low';
+
+    // Act - Complete Step 1 with an invalid title
+    await page.getByRole('textbox', { name: 'Request Title' }).fill(title);
+    await page.getByRole('textbox', { name: 'Description' }).fill(description);
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: category }).click();
+    await page.getByRole('radio', { name: priority }).check();
+
+    // Assert - Title contains the invalid value
+    await expect(page.getByRole('textbox', { name: 'Request Title' })).toHaveValue(title);
+
+    // Act - Attempt to proceed with a short title
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Assert - User remains on Step 1
+    await expect(page.getByRole('textbox', { name: 'Request Title' })).toBeVisible();
+
+    // Assert - Title validation message is displayed
+    await expect(page.getByText('Title must be at least 5 characters', { exact: true })).toBeVisible();
+
+    // Assert - Only one validation error remains
+    await expect(page.getByText('1 error(s) remaining', { exact: false })).toBeVisible();
+
+    });
 
 });
