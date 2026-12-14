@@ -208,4 +208,67 @@ test.describe('New Request Wizard', () => {
 
     });
 
+    // Negative test case to verify that a validation error is displayed for an unsupported file type
+    test('Citizen receives a validation error for an unsupported file type', async ({ page }) => {
+
+    // Arrange - Test data
+    const title = 'Broken street light';
+    const description = 'The street light is not working and needs repair to ensure pedestrian safety.';
+    const category = 'Roads & Infrastructure';
+    const priority = 'Low';
+    const streetAddress = '15 Vitosha Boulevard';
+    const city = 'Sofia';
+    const postalCode = '1000';
+    const locationDescription = 'Near the pedestrian crossing.';
+    const email = 'automation@example.com';
+    const phone = '0888123456';
+    const uploadFile = path.join(__dirname, 'test-files', 'invalid.txt');
+
+    // Act - Step 1: Basic Information
+    await page.getByRole('textbox', { name: 'Request Title' }).fill(title);
+    await page.getByRole('textbox', { name: 'Description' }).fill(description);
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: category }).click();
+    await page.getByRole('radio', { name: priority }).check();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Assert - Step 2 is displayed
+    await expect(page.getByRole('heading', { name: 'Step 2 of 5: Location Details' })).toBeVisible();
+
+    // Act - Step 2: Location Details
+    await page.getByRole('textbox', { name: 'Street Address', exact: true }).fill(streetAddress);
+    await page.getByRole('textbox', { name: 'City', exact: true }).fill(city);
+    await page.getByRole('textbox', { name: 'Postal Code', exact: true }).fill(postalCode);
+    await page.getByRole('textbox', { name: 'Location Description', exact: true }).fill(locationDescription);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Assert - Step 3 is displayed
+    await expect(page.getByRole('heading', { name: 'Step 3 of 5: Contact Information' })).toBeVisible();
+
+    // Act - Step 3: Contact Information
+    await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
+    await page.getByRole('textbox', { name: 'Phone', exact: true }).fill(phone);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Assert - Step 4 is displayed
+    await expect(page.getByRole('heading', { name: 'Step 4 of 5: Additional Details' })).toBeVisible();
+
+    // Act - Upload an invalid file
+    await page.getByTestId('cs-new-request-image-upload').setInputFiles(uploadFile);
+
+    // Act - Upload an invalid file
+    await page.getByTestId('cs-new-request-image-upload').setInputFiles(uploadFile);
+
+    // Act - Accept terms and conditions
+    await page.getByRole('checkbox', { name: 'I agree to the terms and conditions' }).check();
+
+    // Act - Proceed to the review step
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Assert - File validation message is displayed
+    await expect(page.getByTestId('cs-form-submit-error')).toBeVisible();
+    await expect(page.getByTestId('cs-form-submit-error')).toContainText('Please upload an image file (JPG, PNG, GIF)');
+
+    });
+
 });
