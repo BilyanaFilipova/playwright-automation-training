@@ -1,20 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
 test('Citizen completes steps 1 and 2 of New Request wizard', async ({ page }) => {
 
     // Arrange - Login as Citizen
-    await page.goto('/login');
+    await loginAs(page, 'Citizen');
 
-    await page.getByRole('button', {
-        name: /Citizen/
-    }).click();
-
-    await page.getByRole('button', {
-        name: 'Login',
-        exact: true
-    }).click();
-
-    await expect(page).toHaveURL(/\/dashboard$/);
 
     // Act - Open New Request wizard
     await page.getByRole('link', {

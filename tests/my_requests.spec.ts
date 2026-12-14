@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
 test('Citizen opens a request by its ID', async ({ page }) => {
 
@@ -6,20 +7,9 @@ test('Citizen opens a request by its ID', async ({ page }) => {
   const requestId = 'SR-2024-00203';
 
   // Login as Citizen
-  await page.goto('/login');
+  await loginAs(page, 'Citizen');
 
-  await page.getByRole('button', {
-    name: /Citizen/
-  }).click();
-
-  await page.getByRole('button', {
-    name: 'Login',
-    exact: true
-  }).click();
-
-  await expect(page).toHaveURL(/\/dashboard$/);
-
-  // Open My Requests
+    // Open My Requests
   await page.getByRole('link', {
     name: 'My Requests',
     exact: true
