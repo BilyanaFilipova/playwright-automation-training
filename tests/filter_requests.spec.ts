@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
 test('Citizen filters requests by status', async ({ page }) => {
 
@@ -6,18 +7,7 @@ test('Citizen filters requests by status', async ({ page }) => {
     const expectedStatus = 'Submitted';
 
     // Login as Citizen
-    await page.goto('/login');
-
-    await page.getByRole('button', {
-        name: /Citizen/
-    }).click();
-
-    await page.getByRole('button', {
-        name: 'Login',
-        exact: true
-    }).click();
-
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await loginAs(page, 'Citizen');
 
     // Open My Requests
     await page.getByRole('link', {

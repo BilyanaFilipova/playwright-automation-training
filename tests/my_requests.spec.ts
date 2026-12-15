@@ -1,50 +1,31 @@
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
 test('Citizen opens a request by its ID', async ({ page }) => {
 
-  // Arrange - Test data
-  const requestId = 'SR-2024-00203';
+    // Arrange - Test data
+    const requestId = 'SR-2024-00203';
 
-  // Login as Citizen
-  await page.goto('/login');
+    // Arrange - Login as Citizen
+    await loginAs(page, 'Citizen');
 
-  await page.getByRole('button', {
-    name: /Citizen/
-  }).click();
+    // Act - Open My Requests
+    await page.getByRole('link', { name: 'My Requests', exact: true }).click();
 
-  await page.getByRole('button', {
-    name: 'Login',
-    exact: true
-  }).click();
+    // Act - Search for the request by ID
+    await page.getByPlaceholder('Search requests', { exact: true }).fill(requestId);
 
-  await expect(page).toHaveURL(/\/dashboard$/);
+    // Act - Find the request row
+    const rows = page.getByRole('row');
+    const requestRow = rows.filter({ hasText: requestId });
 
-  // Open My Requests
-  await page.getByRole('link', {
-    name: 'My Requests',
-    exact: true
-  }).click();
+    // Assert - Exactly one matching request is displayed
+    await expect(requestRow).toHaveCount(1);
 
-  // Act - Find the request by ID
-  const rows = page.getByRole('row');
+    // Act - Open the selected request
+    await requestRow.getByRole('button', { name: 'View Details', exact: true }).click();
 
-  const requestRow = rows.filter({
-    hasText: requestId
-  });
-
-  await expect(requestRow).toHaveCount(1);
-
-  // Open the selected request
-  await requestRow.getByRole('button', {
-    name: 'View Details',
-    exact: true
-  }).click();
-
-  // Assert - Verify the request ID
-  await expect(
-    page.getByText(`Request ID: ${requestId}`, {
-      exact: true
-    })
-  ).toBeVisible();
+    // Assert - Verify the request ID
+    await expect(page.getByText(`Request ID: ${requestId}`, { exact: true })).toBeVisible();
 
 });
