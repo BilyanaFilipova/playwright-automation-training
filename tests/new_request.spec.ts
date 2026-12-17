@@ -14,7 +14,10 @@ test.describe('New Request Wizard', () => {
 
     });
 
-    test('Citizen successfully submits a new service request', async ({ page }) => {
+    test('Citizen successfully submits a new service request',
+        {tag: ['@smoke', '@newRequest']},
+        async ({ page }) => {
+
 
         // Arrange - Test data
 
@@ -33,7 +36,7 @@ test.describe('New Request Wizard', () => {
         // Step 3: Contact Information
         const contactMethod = 'EMAIL';
         const email = 'automation@example.com';
-        const phone = '0888123456';
+        const phone = '0888111111'; //088812345688888
 
         // Step 4: Additional Details
         const severity = '5';
@@ -44,6 +47,7 @@ test.describe('New Request Wizard', () => {
         const uploadFile = path.join(__dirname, 'test-files', 'screenshot.png');
         const requestDate = new Date().toLocaleDateString('en-US');
 
+        await test.step('Step 1: Complete Basic Information', async () => {
         // Act - Step 1: Basic Information
         await page.getByRole('textbox', { name: 'Request Title' }).fill(title);
         await page.getByRole('textbox', { name: 'Description' }).fill(description);
@@ -54,7 +58,9 @@ test.describe('New Request Wizard', () => {
 
         // Assert - Step 2 is displayed
         await expect(page.getByRole('heading', { name: 'Step 2 of 5: Location Details' })).toBeVisible();
+        });
 
+        await test.step('Step 2: Complete Location Details', async () => {
         // Act - Step 2: Location Details
         await page.getByRole('textbox', { name: 'Street Address', exact: true }).fill(streetAddress);
         await page.getByRole('textbox', { name: 'City', exact: true }).fill(city);
@@ -64,7 +70,9 @@ test.describe('New Request Wizard', () => {
 
         // Assert - Step 3 is displayed
         await expect(page.getByRole('heading', { name: 'Step 3 of 5: Contact Information' })).toBeVisible();
+        });
 
+        await test.step('Step 3: Complete Contact Information', async () => {
         // Act - Step 3: Contact Information
         await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
         await page.getByRole('textbox', { name: 'Phone', exact: true }).fill(phone);
@@ -72,8 +80,10 @@ test.describe('New Request Wizard', () => {
 
         // Assert - Step 4 is displayed
         await expect(page.getByRole('heading', { name: 'Step 4 of 5: Additional Details' })).toBeVisible();
+        });
 
-        // Act - Step 4: Additional Details
+        await test.step('Step 4: Complete Additional Details', async () => {
+
         await page.getByTestId('cs-new-request-image-upload').setInputFiles(uploadFile);
 
         const termsCheckbox = page.getByRole('checkbox', { name: 'I agree to the terms and conditions' });
@@ -82,59 +92,80 @@ test.describe('New Request Wizard', () => {
         await expect(termsCheckbox).toBeChecked();
         await page.getByRole('button', { name: 'Next', exact: true }).click();
 
+
+        await expect(page.getByRole('heading', { name: 'Review Your Request' })).toBeVisible();
+        });
+
+
         // Assert - Step 5 is displayed
         await expect(page.getByRole('heading', { name: 'Review Your Request' })).toBeVisible();
 
+        await test.step('Step 5: Review Request Information', async () => {
         // Step 5: Review - Soft Assertions
+            await test.step ('Step5.1 Review Basic Information', async () => {
+                // Basic Information
+                await expect.soft(page.getByText(`Request Title: ${title}`)).toBeVisible();
+                await expect.soft(page.getByText(description, { exact: true })).toBeVisible();
+                await expect.soft(page.getByText(`Category: ${category}`)).toBeVisible();
+                await expect.soft(page.getByText(`Priority: ${priority.toUpperCase()}`)).toBeVisible();
+            });
 
-        // Basic Information
-        await expect.soft(page.getByText(`Request Title: ${title}`)).toBeVisible();
-        await expect.soft(page.getByText(description, { exact: true })).toBeVisible();
-        await expect.soft(page.getByText(`Category: ${category}`)).toBeVisible();
-        await expect.soft(page.getByText(`Priority: ${priority.toUpperCase()}`)).toBeVisible();
+            await test.step ('Step5.2 Review Location Information', async () => {
+            // Location Details
+                await expect.soft(page.getByText(`Address: ${streetAddress}`)).toBeVisible();
+                await expect.soft(page.getByText(`City: ${city}`)).toBeVisible();
+                await expect.soft(page.getByText(`Postal Code: ${postalCode}`)).toBeVisible();
+                await expect.soft(page.getByText(`Location Description: ${locationDescription}`)).toBeVisible();
+            });
 
-        // Location Details
-        await expect.soft(page.getByText(`Address: ${streetAddress}`)).toBeVisible();
-        await expect.soft(page.getByText(`City: ${city}`)).toBeVisible();
-        await expect.soft(page.getByText(`Postal Code: ${postalCode}`)).toBeVisible();
-        await expect.soft(page.getByText(`Location Description: ${locationDescription}`)).toBeVisible();
+            await test.step ('Step5.3 Review Contact Information', async () => {
+            // Contact Information
+                await expect.soft(page.getByText(`Preferred Contact Method: ${contactMethod}`)).toBeVisible();
+                await expect.soft(page.getByText(`Email: ${email}`)).toBeVisible();
+                await expect.soft(page.getByText(`Phone: ${phone}`)).toBeVisible();
+            });
 
-        // Contact Information
-        await expect.soft(page.getByText(`Preferred Contact Method: ${contactMethod}`)).toBeVisible();
-        await expect.soft(page.getByText(`Email: ${email}`)).toBeVisible();
-        await expect.soft(page.getByText(`Phone: ${phone}`)).toBeVisible();
+            await test.step ('Step5.4 Review Additional Information', async () => {
+            // Additional Details
+                await expect.soft(page.getByText(`Severity (1-10): ${severity}/`)).toBeVisible();
+                await expect.soft(page.getByText(`Is this a recurring issue?: ${isRecurring ? 'Yes' : 'No'}`)).toBeVisible();
+                await expect.soft(page.getByText(`Do you have relevant permits?: ${hasPermits ? 'Yes' : 'No'}`)).toBeVisible();
+                await expect.soft(page.getByText(`Is this an emergency?: ${isEmergency ? 'Yes' : 'No'}`)).toBeVisible();
+                await expect.soft(page.getByText(`Date of Request: ${requestDate}`)).toBeVisible();
+            });
 
-        // Additional Details
-        await expect.soft(page.getByText(`Severity (1-10): ${severity}/`)).toBeVisible();
-        await expect.soft(page.getByText(`Is this a recurring issue?: ${isRecurring ? 'Yes' : 'No'}`)).toBeVisible();
-        await expect.soft(page.getByText(`Do you have relevant permits?: ${hasPermits ? 'Yes' : 'No'}`)).toBeVisible();
-        await expect.soft(page.getByText(`Is this an emergency?: ${isEmergency ? 'Yes' : 'No'}`)).toBeVisible();
-        await expect.soft(page.getByText(`Date of Request: ${requestDate}`)).toBeVisible();
 
-        // Do not submit if any review assertion failed
-        expect(test.info().errors).toHaveLength(0);
+            // Do not submit if any review assertion failed
+            expect(test.info().errors).toHaveLength(0);
+        });
 
-        // Prepare to capture the POST response
-        const responsePromise = page.waitForResponse(response => response.url().includes('/requests') && response.request().method() === 'POST');
 
-        // Act - Submit Request
-        await page.getByRole('button', { name: 'Submit Request', exact: true }).click();
+        await test.step ('Submit request', async () => {
+            // Prepare to capture the POST response
+            const responsePromise = page.waitForResponse(response => response.url().includes('/requests') && response.request().method() === 'POST');
 
-        // Assert - API response
-        const response = await responsePromise;
-        expect(response.ok()).toBeTruthy();
+            // Act - Submit Request
+            await page.getByRole('button', { name: 'Submit Request', exact: true }).click();
 
-        // Assert - Success confirmation
-        await expect(page.getByTestId('cs-form-submit-success')).toBeVisible();
-        await expect(page.getByTestId('cs-form-submit-success')).toContainText('Your service request has been submitted successfully!');
+            // Assert - API response
+            const response = await responsePromise;
+            expect(response.ok()).toBeTruthy();
+        });
 
-        // Assert - Redirect to My Requests
-        await expect(page).toHaveURL(/\/citizen\/requests\/?$/);
+        await test.step ('Assert new Request is visible in the grid', async () => {
+            // Assert - Success confirmation
+            await expect(page.getByTestId('cs-form-submit-success')).toBeVisible();
+            await expect(page.getByTestId('cs-form-submit-success')).toContainText('Your service request has been submitted successfully!');
 
-        // Assert - Submitted request is displayed
-        const submittedRequest = page.getByRole('row').filter({ hasText: title });
-        await expect(submittedRequest).toHaveCount(1);
-        await expect(submittedRequest).toBeVisible();
+            // Assert - Redirect to My Requests
+            await expect(page).toHaveURL(/\/citizen\/requests\/?$/);
+
+            // Assert - Submitted request is displayed
+            const submittedRequest = page.getByRole('row').filter({ hasText: title });
+            await expect(submittedRequest).toHaveCount(1);
+            await expect(submittedRequest).toBeVisible();
+        });
+
 
     });
 

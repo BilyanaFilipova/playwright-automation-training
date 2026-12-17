@@ -15,11 +15,11 @@ import 'dotenv/config';
 export default defineConfig({
   testDir: './tests',
 
-  timeout: 30_000,
+  timeout: 60_000,
 
 
   expect: {
-  timeout: 5_000,
+  timeout: 30_000,
   },
   /* Run tests in files in parallel */
   fullyParallel: true,

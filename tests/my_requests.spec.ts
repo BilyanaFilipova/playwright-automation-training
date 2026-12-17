@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 
+
 test('Citizen opens a request by its ID', async ({ page }) => {
 
     // Arrange - Test data
